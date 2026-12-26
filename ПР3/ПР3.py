@@ -9,6 +9,8 @@
 # TODO (Лисянська Софія): Реалізувати функцію edit_baggage_record() для редагування 
 # існуючого запису (зміна кількості речей та ваги за номером багажу, пункт меню 7).
 # =====================================================================
+# Зауваження (Лисянська Софія): однаковий рядок виведення запису повторюється
+# у кількох функціях, тому його варто винести в окрему функцію.
 def print_all_values(baggage_dict):
     """Виведення на екран усіх значень словника."""
     if not baggage_dict:
@@ -31,6 +33,8 @@ def add_record(baggage_dict):
         # Рекомендація: додати перевірку ваги на некоректні значення.
         weight = float(input("Введіть загальну вагу багажу (кг): "))
         
+        # Зауваження (Лисянська Софія): номер багажу може бути від'ємним,
+        # а вага приймає значення "nan" та "inf". Варто це перевіряти.
         if items_count < 0 or weight < 0:
             print("Помилка: Кількість речей та вага не можуть бути від'ємними.")
             return
@@ -134,6 +138,37 @@ def find_baggage_by_number(baggage_dict):
     except KeyError:
         print("Помилка: багаж із таким номером не знайдено.")
 
+def edit_baggage_record(baggage_dict):
+    """Редагування кількості речей та ваги за номером багажу."""
+    if not baggage_dict:
+        print("\nСловник порожній. Редагування неможливе.")
+        return
+
+    print("\n--- Редагування запису ---")
+    try:
+        baggage_id = int(input("Введіть номер багажу: "))
+        items_count, weight = baggage_dict[baggage_id]
+        print(f"Поточні дані: речей - {items_count}, вага - {weight} кг")
+
+        # порожнє введення залишає попереднє значення
+        text = input("Нова кількість речей (Enter - не змінювати): ").strip()
+        new_count = int(text) if text else items_count
+        text = input("Нова вага, кг (Enter - не змінювати): ").strip()
+        new_weight = float(text.replace(",", ".")) if text else weight
+
+        # умова також відхиляє значення nan та inf
+        if new_count <= 0 or not 0 < new_weight < float("inf"):
+            print("Помилка: кількість речей і вага мають бути додатними числами.")
+            return
+
+        # кортеж незмінний, тому записуємо новий
+        baggage_dict[baggage_id] = (new_count, new_weight)
+        print(f"Запис оновлено: речей - {new_count}, вага - {new_weight} кг")
+    except ValueError:
+        print("Помилка вводу: очікувалося числове значення.")
+    except KeyError:
+        print("Помилка: багаж із таким номером не знайдено.")
+
 def main():
     # початковий словник. ключ: номер багажу. значення: кортеж (кількість_речей, загальна_вага)
     # задано n = 10 згідно з варіантом.
@@ -158,9 +193,10 @@ def main():
         print("4. Переглянути словник (відсортовано за ключами)")
         print("5. Виконати індивідуальне завдання (Варіант 20)")
         print("6. Знайти багаж за номером")
+        print("7. Редагувати запис про багаж")
         print("0. Вийти з програми")
 
-        choice = input("Оберіть дію (0-6): ")
+        choice = input("Оберіть дію (0-7): ")
         
         if choice == '1':
             print_all_values(baggage_data)
@@ -174,6 +210,8 @@ def main():
             solve_variant_task(baggage_data)
         elif choice == '6':
             find_baggage_by_number(baggage_data)
+        elif choice == '7':
+            edit_baggage_record(baggage_data)
         elif choice == '0':
             print("Роботу завершено.")
             break
